@@ -286,7 +286,9 @@ def main(path, outpath, verbose=False):
         "--[[\n"
         "deobfuscated by Axomic moonsec deobfuscator\n"
         "our yt channel : https://youtube.com/@axos0022\n"
-        "our discord server : https://discord.gg/Sps39CydcZ\n"
+        "our discord servers :\n"
+        "https://discord.gg/Sps39CydcZ\n"
+        "https://discord.gg/hX4sbTbXyM\n"
         "]]\n"
     )
     if not src.lstrip().startswith("--[["):
