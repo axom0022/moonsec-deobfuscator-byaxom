@@ -1114,15 +1114,34 @@ def optimizetree(tree, maxlaps=40):
     resugarfunctions(tree)
     return tree
 
+BANNER = (
+    "--[[\n"
+    "deobfuscated by Axomic moonsec deobfuscator\n"
+    "our yt channel : https://youtube.com/@axos0022\n"
+    "our discord server : https://discord.gg/Sps39CydcZ\n"
+    "]]"
+)
+
+def stripbanner(text):
+    s = text.lstrip()
+    if s.startswith("--[["):
+        end = s.find("]]")
+        if end != -1:
+            return s[end + 2:].lstrip("\r\n")
+    if s.startswith("-- [["):
+        nl = s.find("\n")
+        return s[nl + 1:] if nl != -1 else ""
+    return text
+
+def withbanner(text):
+    return BANNER + "\n" + stripbanner(text)
+
 def run(pathin, pathout):
-    starttime = time.time()
     src = open(pathin, encoding='utf-8').read()
     tree = ast.parse(src)
     optimizetree(tree)
     out = ast.to_lua_source(tree)
-    elapsedms = round((time.time() - starttime) * 1000)
-    header = "-- [[ deobfuscated by axom - moonsec deobfuscator | our YouTube channel : https://youtube.com/@axos0022 | our discord server : https://discord.gg/Sps39CydcZ - finished in " + str(elapsedms) + " ms ]]"
-    open(pathout, 'w', encoding='utf-8').write(header + "\n" + out)
+    open(pathout, 'w', encoding='utf-8').write(withbanner(out))
 
 if __name__ == '__main__':
     run(sys.argv[1], sys.argv[2])

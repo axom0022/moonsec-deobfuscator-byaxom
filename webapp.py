@@ -96,7 +96,7 @@ def run_v2(srcpath, workdir):
             detail = (err[-1] if err else "\n".join(lines[-4:])).strip()
             return None, {}, ("V2 pipeline stopped: " + detail +
                                "\n(Known blocker: irreducible dispatch loops, see v2reimpl-notes.md)")
-        code = open(out, encoding="utf-8", errors="replace").read()
+        code = _with_banner(open(out, encoding="utf-8", errors="replace").read())
     finally:
         if os.path.exists(out):
             os.remove(out)
@@ -106,6 +106,31 @@ def run_v2(srcpath, workdir):
 
 
 V3_STEPS = 15_000_000
+
+
+BANNER = (
+    "--[[\n"
+    "deobfuscated by Axomic moonsec deobfuscator\n"
+    "our yt channel : https://youtube.com/@axos0022\n"
+    "our discord server : https://discord.gg/Sps39CydcZ\n"
+    "]]"
+)
+
+
+def _strip_banner(text):
+    s = text.lstrip()
+    if s.startswith("--[["):
+        end = s.find("]]")
+        if end != -1:
+            return s[end + 2:].lstrip("\r\n")
+    if s.startswith("-- [["):
+        nl = s.find("\n")
+        return s[nl + 1:] if nl != -1 else ""
+    return text
+
+
+def _with_banner(text):
+    return BANNER + "\n" + _strip_banner(text)
 
 
 def _tidy(text):
@@ -131,8 +156,8 @@ def run_v3(srcpath, workdir):
             if os.path.exists(restyled):
                 _run([sys.executable, "postprocessv2.py", restyled, final], V3_TIMEOUT)
             src = final if os.path.exists(final) else p
-            parts.append(_tidy(open(src, encoding="latin-1", errors="replace").read()).strip())
-        code = "\n\n".join(parts) + "\n"
+            parts.append(_strip_banner(_tidy(open(src, encoding="latin-1", errors="replace").read())).strip())
+        code = _with_banner("\n\n".join(parts) + "\n")
         stats = {"bytes": len(code), "payloads": len(payloads), "partial": False, "warnings": []}
         return code, stats, None
 
@@ -143,7 +168,7 @@ def run_v3(srcpath, workdir):
         final = gen + ".final.lua"
         _run([sys.executable, "postprocessv2.py", gen, final], V3_TIMEOUT)
         src = final if os.path.exists(final) else gen
-        code = open(src, encoding="utf-8", errors="replace").read()
+        code = _with_banner(open(src, encoding="utf-8", errors="replace").read())
         stats = {"bytes": len(code), "payloads": 0, "partial": True,
                  "warnings": ["no payload loaded by the VM; generated from the VM event log (partial)"]}
         return code, stats, None

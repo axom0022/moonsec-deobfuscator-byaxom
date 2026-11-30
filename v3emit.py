@@ -178,7 +178,14 @@ def main(evpath, outpath, note=""):
             L.append("v2:%s({ %s })" % (meth, ", ".join(fields)))
     L.append("")
     L.append("v1:Init()")
-    open(outpath, "w", encoding="utf-8").write("\n".join(L) + "\n")
+    banner = (
+        "--[[\n"
+        "deobfuscated by Axomic moonsec deobfuscator\n"
+        "our yt channel : https://youtube.com/@axos0022\n"
+        "our discord server : https://discord.gg/Sps39CydcZ\n"
+        "]]\n"
+    )
+    open(outpath, "w", encoding="utf-8").write(banner + "\n".join(L) + "\n")
     print("wrote", outpath, sum(len(x) for x in L), "chars;", len(ev), "events")
 
 

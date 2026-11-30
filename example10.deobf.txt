@@ -1,4 +1,8 @@
--- [[ deobfuscated by axom - moonsec deobfuscator | our YouTube channel : https://youtube.com/@axos0022 | our discord server : https://discord.gg/Sps39CydcZ - finished in 18575 ms ]]
+--[[
+deobfuscated by Axomic moonsec deobfuscator
+our yt channel : https://youtube.com/@axos0022
+our discord server : https://discord.gg/Sps39CydcZ
+]]
 local v1 = nil
 local v2 = nil
 local v3 = nil

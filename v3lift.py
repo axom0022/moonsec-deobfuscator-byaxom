@@ -282,6 +282,15 @@ def main(path, outpath, verbose=False):
     before = len(src)
     new_bytes, log = deadcode.eliminate(src.encode("utf-8"))
     src = new_bytes.decode("utf-8")
+    banner = (
+        "--[[\n"
+        "deobfuscated by Axomic moonsec deobfuscator\n"
+        "our yt channel : https://youtube.com/@axos0022\n"
+        "our discord server : https://discord.gg/Sps39CydcZ\n"
+        "]]\n"
+    )
+    if not src.lstrip().startswith("--[["):
+        src = banner + src
     open(outpath, "w", encoding="utf-8").write(src)
     print("dead code elimination: %d -> %d bytes" % (before, len(src)))
     print("wrote %s (%d bytes)" % (outpath, len(src)))

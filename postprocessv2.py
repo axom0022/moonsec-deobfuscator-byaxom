@@ -2039,13 +2039,7 @@ def _tidy_lua_text(text):
 
 def run(inpath, outpath, rounds=8):
     src = open(inpath, encoding="utf-8", errors="replace").read()
-    banner = None
-    first_nl = src.find("\n")
-    first_line = src[:first_nl] if first_nl != -1 else src
-    if first_line.startswith("-- [["):
-        banner = first_line
-
-    tree = ast.parse(src)
+    tree = ast.parse(opt.stripbanner(src))
     _strip_all_comments(tree)
 
     decoders, cachetables = find_decoders(tree)
@@ -2098,9 +2092,7 @@ def run(inpath, outpath, rounds=8):
     _strip_all_comments(tree)
 
     raw_out = ast.to_lua_source(tree)
-    out = _tidy_lua_text(raw_out)
-    if banner:
-        out = banner + "\n" + out
+    out = opt.withbanner(_tidy_lua_text(raw_out))
     open(outpath, "w", encoding="utf-8").write(out)
     print("decoders   :", sorted(decoders))
     print("unpackfold :", c0)
@@ -2213,12 +2205,7 @@ def sinknilpredecls(tree):
 
 def finalize(inpath, outpath):
     src = open(inpath, encoding="utf-8", errors="replace").read()
-    banner = None
-    first_nl = src.find("\n")
-    first_line = src[:first_nl] if first_nl != -1 else src
-    if first_line.startswith("-- [["):
-        banner = first_line
-    tree = ast.parse(src)
+    tree = ast.parse(opt.stripbanner(src))
     _strip_all_comments(tree)
     simplifycontrolflow(tree)
     sinknilpredecls(tree)
@@ -2229,9 +2216,7 @@ def finalize(inpath, outpath):
     renamevfp(tree)
     splitdeclarationsonebyone(tree)
     _strip_all_comments(tree)
-    out = _tidy_lua_text(ast.to_lua_source(tree))
-    if banner:
-        out = banner + "\n" + out
+    out = opt.withbanner(_tidy_lua_text(ast.to_lua_source(tree)))
     open(outpath, "w", encoding="utf-8").write(out)
 
 
