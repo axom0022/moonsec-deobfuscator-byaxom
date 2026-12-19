@@ -1,12 +1,10 @@
-import json
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LUAU_AST = os.path.abspath(os.path.join(HERE, "..", "tools", "luau-ast"))
 
 sys.path.insert(0, HERE)
+import luaast
 import luasubset as LS
 import devirtv2jinterp as J
 
@@ -16,17 +14,10 @@ class DeadCodeError(Exception):
 
 
 def _parse(text_bytes, workdir=None):
-    import tempfile
-    fd, path = tempfile.mkstemp(suffix=".lua", prefix="dce_")
     try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(text_bytes)
-        r = subprocess.run([LUAU_AST, path], capture_output=True, timeout=120)
-    finally:
-        os.unlink(path)
-    if r.returncode != 0:
-        raise DeadCodeError("luau-ast failed: %s" % r.stderr[:200])
-    return json.loads(r.stdout.decode("utf-8", errors="surrogateescape"))
+        return luaast.parse_bytes(text_bytes)
+    except Exception as exc:
+        raise DeadCodeError("luaast failed: %s" % str(exc)[:200])
 
 
 def _line_starts(data):

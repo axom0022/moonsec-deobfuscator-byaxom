@@ -11,7 +11,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.environ.get("LUAU_TOOLS", "/home/user/tools")
 
 _pipelock = threading.Lock()
 
@@ -183,14 +182,12 @@ def _q(s):
 
 
 def parsecheck(path):
-    exe = os.path.join(TOOLS, "luau-ast")
-    if not os.path.exists(exe):
-        return None
     try:
-        r = _run([exe, path], 60)
-        return "PARSE OK" if r.returncode == 0 else "PARSE FAIL"
+        import luaast
+        luaast.parse_file(path)
+        return "PARSE OK"
     except Exception:
-        return None
+        return "PARSE FAIL"
 
 
 PAGE = r"""<!DOCTYPE html>

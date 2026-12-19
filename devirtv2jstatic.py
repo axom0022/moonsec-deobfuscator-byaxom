@@ -1,15 +1,13 @@
-import json
 import os
 import re
-import subprocess
 import sys
 import threading
 
+import luaast
 import luasubset as LS
 import devirtv2jinterp as J
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LUAU_AST = os.path.abspath(os.path.join(HERE, "..", "tools", "luau-ast"))
 
 
 def findsignature(src):
@@ -24,10 +22,7 @@ def findsignature(src):
 
 
 def parse_ast(path):
-    r = subprocess.run([LUAU_AST, path], capture_output=True, timeout=120)
-    if r.returncode != 0:
-        raise RuntimeError("luau-ast failed: %s" % r.stderr[:300])
-    return json.loads(r.stdout.decode("utf-8", errors="surrogateescape"))
+    return luaast.parse_file(path)
 
 
 def _num(v):

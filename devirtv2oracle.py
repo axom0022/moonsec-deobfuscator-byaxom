@@ -2,8 +2,6 @@ import re
 import os
 import json
 
-TOOLSDIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-
 def findsignature(src):
     m = re.search(r"return\s+(\w+)\((\w+)\(\),\{\},(\w+)\(\)\)\(\)", src)
     if not m:

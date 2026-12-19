@@ -1,18 +1,12 @@
-import subprocess
-import json
 import sys
 import os
-
-TOOLSDIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-LUAUAST = os.path.join(TOOLSDIR, "luau-ast")
+import luaast
 
 class notfoldable(Exception):
     pass
 
 def parseast(targetpath):
-    r = subprocess.run([LUAUAST, targetpath], capture_output=True, timeout=30)
-    text = r.stdout.decode("utf-8", errors="surrogateescape")
-    return json.loads(text)
+    return luaast.parse_file(targetpath)
 
 def findall(node, pred, acc=None):
     acc = acc if acc is not None else []
