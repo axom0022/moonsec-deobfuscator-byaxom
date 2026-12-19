@@ -61,7 +61,7 @@ _HEX_NUM_RE = re.compile(rb"0[xX](?:[0-9a-fA-F][0-9a-fA-F_]*(?:\.[0-9a-fA-F_]*)?
 _BIN_NUM_RE = re.compile(rb"0[bB][01][01_]*")
 _DEC_NUM_RE = re.compile(rb"(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]+)?")
 _THREE_PUNCT = {b"//=", b"..=", b"..."}
-_TWO_PUNCT = {b"+=", b"-=", b"*=", b"/=", b"%=", b"^=", b"==", b"~=", b"<=", b">=", b"..", b"//", b"::"}
+_TWO_PUNCT = {b"+=", b"-=", b"*=", b"/=", b"%=", b"^=", b"==", b"~=", b"<=", b">=", b"..", b"//", b"::", b"->"}
 _ESC_SIMPLE = {
     ord("a"): 7,
     ord("b"): 8,
@@ -274,7 +274,7 @@ def tokenize_luau(data):
             continue
 
         ch = chr(b)
-        if ch in "+-*/%^#<>=();:,{}[].":
+        if ch in "+-*/%^#<>=();:,{}[].?|&":
             tokens.append((ch, ch, pos, pos + 1))
             pos += 1
             continue
@@ -435,27 +435,55 @@ class Parser:
                 return {"type": "AstStatContinue", "location": self.loc(t[2], t[3])}
         return self.parse_expr_or_assign_stat()
 
+    def _eat_balanced(self, open_tk, close_tk):
+        self.eat(open_tk)
+        depth = 1
+        while depth > 0 and self.cur()[0] != "<eof>":
+            tk = self.cur()[0]
+            if tk == open_tk:
+                depth += 1
+            elif tk == close_tk:
+                depth -= 1
+            self.eat()
+
+    def _skip_type_expr(self):
+        self.match("|")
+        self.match("&")
+        while True:
+            tk = self.cur()[0]
+            if tk == "(":
+                self._eat_balanced("(", ")")
+            elif tk == "{":
+                self._eat_balanced("{", "}")
+            elif tk in ("nil", "true", "false", "STRING"):
+                self.eat()
+            elif tk == "...":
+                self.eat()
+                if self.cur()[0] in ("NAME", "(", "{", "nil", "true", "false", "STRING"):
+                    continue
+            elif tk == "NAME":
+                nt = self.eat("NAME")
+                if nt[1] == "typeof" and self.cur()[0] == "(":
+                    self._eat_balanced("(", ")")
+                else:
+                    while self.cur()[0] == "." and self.peek()[0] == "NAME":
+                        self.eat(".")
+                        self.eat("NAME")
+                    if self.cur()[0] == "<":
+                        self._eat_balanced("<", ">")
+            else:
+                break
+            while self.match("?") is not None:
+                pass
+            if self.cur()[0] in ("|", "&", "->"):
+                self.eat()
+                continue
+            break
+
     def _skip_optional_type(self):
         if self.match(":") is None:
             return
-        depth = 0
-        while True:
-            tk = self.cur()[0]
-            if tk == "<eof>":
-                break
-            if tk in ("(", "{", "["):
-                depth += 1
-                self.eat()
-                continue
-            if tk in (")", "}", "]"):
-                if depth == 0:
-                    break
-                depth -= 1
-                self.eat()
-                continue
-            if depth == 0 and tk in ("=", ",", ";", "do", "then", "in", "end") or (depth == 0 and tk in BLOCK_ENDERS):
-                break
-            self.eat()
+        self._skip_type_expr()
 
     def parse_local(self):
         ltok = self.eat("local")
